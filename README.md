@@ -1,4 +1,3 @@
-1. README.md
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/ignisense-architecture-dark.svg">

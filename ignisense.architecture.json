@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Ignisense System Architecture",
+    "output": "docs/diagrams/ignisense-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "components": [
+    {
+      "id": "chest",
+      "type": "frontend",
+      "label": "Chest Module",
+      "sublabel": "AD8232 ECG + Nicla Sense ME",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "clip",
+      "type": "frontend",
+      "label": "Clip-on Module",
+      "sublabel": "Thermocouple, ambient temp",
+      "pos": [
+        40,
+        170
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "back",
+      "type": "backend",
+      "label": "Back Module",
+      "sublabel": "Heltec V4, IMU + body temp",
+      "tag": "ESP32-S3",
+      "pos": [
+        360,
+        40
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "ml",
+      "type": "backend",
+      "label": "ML Event Detection",
+      "sublabel": "INT8 MLP, 4 classes",
+      "tag": "27.85 KiB",
+      "pos": [
+        690,
+        40
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "rxnode",
+      "type": "messagebus",
+      "label": "Receiver Node",
+      "sublabel": "Heltec V4 at command post",
+      "pos": [
+        690,
+        300
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "rx",
+      "type": "backend",
+      "label": "lora_receiver.py",
+      "sublabel": "decode + checksum",
+      "pos": [
+        690,
+        450
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "alerts",
+      "type": "backend",
+      "label": "alerts.py",
+      "sublabel": "thresholds, fall latch",
+      "pos": [
+        370,
+        450
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "sensors.db",
+      "sublabel": "SQLite, WAL mode",
+      "pos": [
+        50,
+        450
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "dash",
+      "type": "frontend",
+      "label": "dashboard.py",
+      "sublabel": "Dash, 127.0.0.1:8050",
+      "pos": [
+        50,
+        600
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "export",
+      "type": "backend",
+      "label": "export_log.py",
+      "sublabel": "CSV after-action",
+      "pos": [
+        370,
+        600
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "fake",
+      "type": "external",
+      "label": "lora_fake_radio.py",
+      "sublabel": "simulation only",
+      "pos": [
+        1020,
+        450
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "ic",
+      "type": "external",
+      "label": "Incident Commander",
+      "sublabel": "watches the dashboard",
+      "pos": [
+        50,
+        750
+      ],
+      "size": [
+        190,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Wearable (on firefighter)",
+      "wraps": [
+        "chest",
+        "clip",
+        "back",
+        "ml"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Command post laptop",
+      "wraps": [
+        "rx",
+        "alerts",
+        "db",
+        "dash",
+        "export"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "chest-back",
+      "from": "chest",
+      "to": "back",
+      "label": "BLE: heart rate"
+    },
+    {
+      "id": "clip-back",
+      "from": "clip",
+      "to": "back",
+      "label": "BLE: ambient"
+    },
+    {
+      "id": "back-ml",
+      "from": "back",
+      "to": "ml",
+      "label": "2 s window, 25 Hz"
+    },
+    {
+      "id": "ml-rxnode",
+      "from": "ml",
+      "to": "rxnode",
+      "label": "LoRa 915 MHz, 14 B/s",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rxnode-rx",
+      "from": "rxnode",
+      "to": "rx",
+      "label": "USB serial",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fake-rx",
+      "from": "fake",
+      "to": "rx",
+      "label": "same serial lines",
+      "variant": "dashed"
+    },
+    {
+      "id": "rx-alerts",
+      "from": "rx",
+      "to": "alerts",
+      "label": "decoded values"
+    },
+    {
+      "id": "alerts-db",
+      "from": "alerts",
+      "to": "db",
+      "label": "values + levels"
+    },
+    {
+      "id": "db-dash",
+      "from": "db",
+      "to": "dash",
+      "label": "read every 0.5 s"
+    },
+    {
+      "id": "db-export",
+      "from": "db",
+      "to": "export",
+      "label": "CSV",
+      "variant": "dashed"
+    },
+    {
+      "id": "dash-ic",
+      "from": "dash",
+      "to": "ic",
+      "label": "color tiles",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Wearable",
+      "items": [
+        "Chest and clip-on modules send over BLE",
+        "Back module adds IMU and body temp",
+        "On-device MLP flags falls and heat stress"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Command post",
+      "items": [
+        "14-byte packet with 0xA5 start and checksum",
+        "Alerts: WARNING 10 s, CRITICAL 30 s out of range",
+        "NO SIGNAL after 5 s of silence"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Targets",
+      "items": [
+        "Alert on screen within 5 s",
+        "8 h per charge, 3 h recharge",
+        "Packet delivery at least 95%"
+      ]
+    }
+  ]
+}
