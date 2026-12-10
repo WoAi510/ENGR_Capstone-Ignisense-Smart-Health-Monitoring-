@@ -1,9 +1,3 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/ignisense-architecture-dark.svg">
-    <img src="docs/diagrams/ignisense-architecture-light.svg" alt="Ignisense system architecture" width="900">
-  </picture>
-</p>
 
 # Ignisense
 
